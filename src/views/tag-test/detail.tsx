@@ -43,22 +43,22 @@ export default defineComponent({
             <p>当前输入: {inputValue.value}</p>
           </div>
 
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; flex-wrap: wrap; margin: -5px;">
             <button
               onClick={goBack}
-              style="padding: 8px 16px; background: #409eff; color: white; border: none; border-radius: 4px; cursor: pointer;"
+              style="padding: 8px 16px; margin: 5px; background: #409eff; color: white; border: none; border-radius: 4px; cursor: pointer;"
             >
               返回上一页
             </button>
             <button
               onClick={goToTagTest}
-              style="padding: 8px 16px; background: #67c23a; color: white; border: none; border-radius: 4px; cursor: pointer;"
+              style="padding: 8px 16px; margin: 5px; background: #67c23a; color: white; border: none; border-radius: 4px; cursor: pointer;"
             >
               跳转到标签测试
             </button>
             <button
               onClick={goToTagTestWithoutCache}
-              style="padding: 8px 16px; background: #e6a23c; color: white; border: none; border-radius: 4px; cursor: pointer;"
+              style="padding: 8px 16px; margin: 5px; background: #e6a23c; color: white; border: none; border-radius: 4px; cursor: pointer;"
             >
               强制刷新跳转
             </button>

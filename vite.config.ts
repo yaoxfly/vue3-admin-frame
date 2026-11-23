@@ -29,7 +29,7 @@ const cdn = {
   js: [
     {
       // vue
-      url: 'https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js',
+      url: 'https://cdn.jsdelivr.net/npm/vue@3.5.45/dist/vue.global.prod.js',
       rel: 'preload' // preload | prefetch
     },
     {
@@ -39,7 +39,7 @@ const cdn = {
     },
     {
       // pinia
-      url: 'https://cdn.jsdelivr.net/npm/pinia@2.3.0/dist/pinia.iife.prod.js',
+      url: 'https://cdn.jsdelivr.net/npm/pinia@3.0.4/dist/pinia.iife.prod.js',
       rel: 'preload'
     },
     {
@@ -60,7 +60,7 @@ const cdn = {
   ]
 }
 
-export default ({ mode }: ConfigEnv): UserConfigExport => {
+export default ({ mode, command }: ConfigEnv): UserConfigExport => {
   // CDN dependencies are opt-in so local previews do not depend on external network access.
   const env = loadEnv(mode, process.cwd())
   const useCdn = env.VITE_APP_USE_CDN === 'true'
@@ -85,10 +85,13 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
         }
       }),
       vueJsx(),
-      eslintPlugin({
-        exclude: ['./node\_modules/**', './dist'],
-        cache: false
-      }),
+      ...(command === 'serve'
+        ? [eslintPlugin({
+            include: ['src/**/*.{js,ts,jsx,tsx,vue}'],
+            exclude: ['./node\_modules/**', './dist'],
+            cache: true
+          })]
+        : []),
       compression(),
       visualizer(),
       legacy({
@@ -145,9 +148,11 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
         watchFiles: true,
         enable: env.VITE_APP_CURRENT_MODE === 'development'
       }),
-      checker({
-        typescript: true // 检查ts类型
-      }),
+      ...(command === 'serve'
+        ? [checker({
+            typescript: true
+          })]
+        : []),
       ...(useCdn
         ? [{
             ...externalGlobals(externalGlobalsConfig),
@@ -163,7 +168,6 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
     css: {
       preprocessorOptions: {
         scss: {
-          api: 'modern-compiler',
           // 去除 @charset utf-8警告
           charset: false
         }
@@ -175,7 +179,7 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
         ]
       }
     },
-    resolve: { alias: { '@': resolve(__dirname, 'src') } },
+    resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
     server: {
       // 指定服务网络,不然只会显示本地的
       host: '0.0.0.0',
@@ -192,26 +196,29 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
       outDir: './dist/',
       sourcemap: false,
       cssCodeSplit: true, // 开发环境和测试环境样式不一致可尝试设置false，紧急上线时用
-      minify: 'terser',
-      terserOptions: {
-        compress: {
-          drop_console: env.VITE_APP_CURRENT_MODE === 'production',
-          drop_debugger: env.VITE_APP_CURRENT_MODE === 'production'
-        }
-      },
+      minify: 'oxc',
       chunkSizeWarningLimit: 2000, // chunks 大小限制
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           chunkFileNames: 'static/js/[name]-[hash].js',
           entryFileNames: 'static/js/[name]-[hash].js',
           assetFileNames: 'static/[ext]/[name]-[hash].[ext]',
+          minify: {
+            compress: {
+              dropConsole: env.VITE_APP_CURRENT_MODE === 'production',
+              dropDebugger: env.VITE_APP_CURRENT_MODE === 'production'
+            }
+          },
           manualChunks: id => {
             if (id.includes('node_modules')) { // 超大静态资源拆分
               return id.toString().split('node_modules/')[1].split('/')[0].toString()
             }
           }
         },
-        external: useCdn ? Object.keys(externalGlobalsConfig) : []
+        external: useCdn ? Object.keys(externalGlobalsConfig) : [],
+        checks: {
+          bundlerTimings: false
+        }
       }
     }
   })
