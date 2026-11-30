@@ -1,114 +1,51 @@
-# usePageCache Hook 使用说明
+# usePageCache 页面缓存
 
-## 功能描述
+当列表跳到详情时，若需要保留列表组件中的输入或筛选条件，可以使用 `usePageCache`。主布局已用 `KeepAlive` 包裹路由组件，`include` 来自 Pinia 中的组件名列表。缓存保留的是内存里的组件实例，刷新浏览器会重建应用。[布局](../../src/layout/index.tsx) · [缓存 store](../../src/store/keep-alive.ts)
 
-`usePageCache` 是一个用于管理页面缓存的 Vue 3 Hook，它能够智能地控制页面的缓存行为：
+## 接入页面
 
-- **返回操作**：当用户通过浏览器后退按钮或 `router.back()` 返回到页面时，该页面会保持缓存状态
-- **前进操作**：当用户通过 `router.push()` 跳转到页面时，该页面不会被缓存（会重新渲染）
-
-## 全局路由守卫说明
-
-Hook 内部注册了全局路由守卫，这是实现智能缓存控制的核心机制：
-
-1. **自动缓存控制**：
-   - 离开页面时：自动缓存当前页面
-   - 进入页面时：根据导航类型决定是否保持缓存
-
-2. **导航类型判断**：
-   - 通过监听浏览器 `popstate` 事件判断是返回还是前进操作
-   - 返回操作：保持目标页面缓存
-   - 前进操作：清除目标页面缓存
-
-3. **单例模式**：
-   - 使用全局标记确保路由守卫只注册一次
-   - 所有使用 Hook 的组件共享同一个路由守卫，避免重复注册
-
-## 基础用法
+在页面的 `setup` 中调用一次 Hook，并让组件的 `name` 与路由的 `name` 完全一致。自动守卫使用路由名更新名单，Vue 使用组件名匹配名单。例如列表路径 `/tag-test` 的路由名为 `TagTest`。[列表页源码](../../src/views/tag-test/index.tsx)
 
 ```tsx
-import { usePageCache } from '@/hooks/use-page-cache'
+import { usePageCache } from '@/hooks'
 
 export default defineComponent({
-  name: 'MyComponent',
-  setup() {
-    // 基础用法，自动使用组件名称
-    const { enableCache, disableCache, pushWithoutCache, currentComponentName } = usePageCache()
-
-    // 或者手动指定组件名称
-    const cache = usePageCache('MyComponent')
-
-    const handleNavigation = () => {
-      // 普通跳转（会清除目标页面缓存）
-      router.push('/other-page')
-
-      // 强制无缓存跳转
-      pushWithoutCache('/other-page')
-    }
-
-    return { handleNavigation }
+  name: 'TagTest',
+  setup () {
+    const { pushWithoutCache } = usePageCache()
+    return () => (
+      <button onClick={() => pushWithoutCache('/tag-test/detail?id=456')}>
+        打开详情
+      </button>
+    )
   }
 })
 ```
 
-## API 说明
+## 导航时如何决定缓存
 
-### 参数
+首次使用 Hook 的组件挂载后会注册一组全局守卫。离开有名称的路由时，前置守卫将来源路由名加入名单。进入目标后，后置守卫按浏览器的 `popstate` 标记决定是否保留目标。[Hook 实现](../../src/hooks/use-page-cache.ts)
 
-- `componentName?: string` - 可选的组件名称，如果不提供则自动从路由中获取
+| 操作 | 对目标路由的处理 |
+| --- | --- |
+| 浏览器后退、前进或 `router.back()` | 守卫执行时若仍有 `popstate` 标记，将目标路由名加入名单，已有实例可复用 |
+| 菜单点击、调用 `router.push()` 等普通导航 | 没有该标记时，从名单移除目标路由名 |
+| `pushWithoutCache(location)` | 解析目标路由，先从名单移除其名称，再调用并返回 `router.push(location)` |
 
-### 返回值
+`popstate` 标记由首次注册守卫的 Hook 实例持有，事件触发 100 毫秒后清除，组件卸载时也会移除监听。返回时能否复用实例取决于守卫执行时机以及实例是否仍在缓存中。要重新加载**当前地址**，使用标签栏的「重新加载」。[标签栏](../components/LayTag.md)
 
-#### 缓存控制方法
-- `enableCache(name?: string)` - 启用指定组件的缓存
-- `disableCache(name?: string)` - 禁用指定组件的缓存
-- `clearAllCache()` - 清空所有缓存
+## 手动控制
 
-#### 路由跳转方法
-- `pushWithoutCache(location)` - 无缓存跳转，会清除目标页面的缓存
+| 返回值 | 用途 |
+| --- | --- |
+| `currentComponentName` | 调用时传入的名字，默认取当前路由名，无路由名时为 `Unknown` |
+| `enableCache(name?)` | 将指定名称加入缓存名单，省略时使用 `currentComponentName` |
+| `disableCache(name?)` | 从名单移除指定名称，省略时使用 `currentComponentName` |
+| `clearAllCache()` | 清空所有名称 |
+| `pushWithoutCache(location)` | 清除目标名称后跳转 |
 
-#### 状态信息
-- `currentComponentName` - 当前组件名称
+## 用现有页面检查缓存
 
-## 工作原理
+在「标签测试」改动输入框，点「跳转到详情页」，再点「返回上一页」，观察列表输入是否保留。重复操作，改用「跳转到标签测试」回到列表，可对照历史导航和普通跳转的效果。
 
-1. **路由历史跟踪**：Hook 会跟踪用户的路由访问历史
-2. **导航类型判断**：通过分析路由历史和浏览器事件，判断是返回操作还是前进操作
-3. **智能缓存控制**：
-   - 返回操作：保持目标页面缓存
-   - 前进操作：清除目标页面缓存
-4. **全局守卫**：使用 Vue Router 的全局前置守卫来实现缓存控制
-
-## 注意事项
-
-1. 该 Hook 依赖项目中已有的 `useKeepAliveStore` store
-2. 路由组件必须设置正确的 `name` 属性
-3. 在 `<router-view>` 外层需要包裹 `<KeepAlive>` 组件
-4. 第一次使用 Hook 的组件会注册全局路由守卫，后续组件复用该守卫
-
-## 示例场景
-
-### 场景 1：列表页 → 详情页 → 返回列表页
-```
-用户操作流程：
-1. 在列表页滚动到某个位置，筛选了某些条件
-2. 点击某个项目进入详情页
-3. 点击浏览器后退按钮返回列表页
-
-期望结果：
-- 列表页保持之前的滚动位置和筛选条件（缓存状态）
-
-使用方式：
-- 列表页和详情页都使用 usePageCache()
-- 正常的路由跳转，Hook 会自动处理缓存逻辑
-```
-
-### 场景 2：强制刷新页面
-```tsx
-const { pushWithoutCache } = usePageCache()
-
-// 当需要强制刷新某个页面时
-const refreshPage = () => {
-  pushWithoutCache('/current-page') // 清除缓存重新加载
-}
-```
+排查时分别看路由名、组件名和 `getCachedComponents`。例如现有详情路由叫 `TagTestDetail`，而详情组件叫 `Detail`。`usePageCache('Detail')` 只设置手动方法的默认名称，自动守卫写入的仍是 `TagTestDetail`，因此该详情组件无法按这个路由名命中缓存。[详情页源码](../../src/views/tag-test/detail.tsx) · [路由命名规则](../router/GenerateRoutes.md)
