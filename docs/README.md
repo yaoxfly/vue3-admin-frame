@@ -2,7 +2,7 @@
 
 ## 本地启动
 
-在仓库根目录使用 Node.js 22.12.0 和 pnpm 9.15.9。项目启用了 `engine-strict`，支持的范围是 Node.js `>=22.12.0 <23`、pnpm `>=9.14.0 <10`。[版本配置](../package.json)
+在仓库根目录使用 Node.js 22.23.5 和 pnpm 9.15.9。项目启用了 `engine-strict`，支持的范围是 Node.js `>=22.23.5 <23`、pnpm `>=9.14.0 <10`。[版本配置](../package.json)
 
 ```sh
 pnpm install --frozen-lockfile
