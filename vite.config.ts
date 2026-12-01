@@ -49,12 +49,12 @@ const cdn = {
     },
     {
       // axios
-      url: 'https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js',
+      url: 'https://cdn.jsdelivr.net/npm/axios@1.21.1/dist/axios.min.js',
       rel: 'preload'
     },
     {
       // qs
-      url: 'https://cdn.jsdelivr.net/npm/qs@6.14.0/dist/qs.min.js',
+      url: 'https://cdn.jsdelivr.net/npm/qs@6.14.3/dist/qs.min.js',
       rel: 'preload'
     }
   ]
