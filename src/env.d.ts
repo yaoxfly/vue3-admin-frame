@@ -5,9 +5,7 @@ declare module '*.vue' {
   export default component
 }
 
-declare module 'qs'
 declare module 'mockjs'
-declare module 'pinia'
 
 declare module 'vite-plugin-eslint' {
   import type { Plugin } from 'vite'

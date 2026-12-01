@@ -30,7 +30,6 @@ export const generateRoutesFromMenu = (
   allPaths: string[] = Object.keys(modules)
 ): RouteRecordRaw[] => {
   const routes: RouteRecordRaw[] = []
-  // eslint-disable-next-line no-debugger
   // debugger
   const traverse = (menuItems: MenuItem[], parentBreadcrumb: { title: string; path: string }[] = []) => {
     for (const item of menuItems) {

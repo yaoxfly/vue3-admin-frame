@@ -95,7 +95,7 @@ export default defineComponent({
         label: '灰色模式', // 配置项显示名称
         key: 'grayMode' // 配置项对应的键名
       }
-    ]
+    ] as const
 
     /**
      * 打开/关闭配置抽屉

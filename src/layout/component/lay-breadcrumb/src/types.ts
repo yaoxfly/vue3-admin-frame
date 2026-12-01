@@ -1,4 +1,4 @@
-export type Breadcrumb={
+export type Breadcrumb = {
   title: string,
   path: string
 }

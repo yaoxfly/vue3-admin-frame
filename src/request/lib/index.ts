@@ -110,7 +110,8 @@ const createHttpClient = (requestConfig: RequestConfig) => {
         delete config.data
       }
     }
-    return httpClient(config)
+    // 响应拦截器已解包 response.data，这里返回调用方声明的业务数据。
+    return httpClient<unknown, unknown>(config) as Promise<T>
   }
   return { httpClient, request }
 }

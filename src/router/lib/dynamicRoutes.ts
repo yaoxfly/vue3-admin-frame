@@ -38,5 +38,4 @@ export const dynamicRoutes = async (router: Router) => {
       ]
     }
   })
-  menuStore.isLoaded = true
 }

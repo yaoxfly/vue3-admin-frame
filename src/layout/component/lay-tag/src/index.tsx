@@ -157,7 +157,6 @@ export default defineComponent({
      * @param currentPath 当前标签路径
      */
     const closeLeftTags = (currentPath: string) => {
-      // eslint-disable-next-line no-debugger
       // debugger
       // 查找当前标签的索引
       const currentIndex = tags.value.findIndex((tag: TagItem) => tag.path === currentPath)
@@ -185,7 +184,6 @@ export default defineComponent({
      * @param currentPath 当前标签路径
      */
     const closeRightTags = (currentPath: string) => {
-      // eslint-disable-next-line no-debugger
       // debugger
       // 查找当前标签的索引
       const currentIndex = tags.value.findIndex((tag: TagItem) => tag.path === currentPath)
@@ -217,7 +215,6 @@ export default defineComponent({
      */
     const handleContextMenu = (e: MouseEvent, tag: TagItem) => {
       e.preventDefault() // 阻止默认右键菜单
-      // eslint-disable-next-line no-debugger
       // 记录右键点击的标签和位置
       rightClickedTag.value = tag
       contextMenuX.value = e.clientX
@@ -228,7 +225,6 @@ export default defineComponent({
     }
 
     const refreshPage = () => {
-      // eslint-disable-next-line no-debugger
       // 拿到当前 fullPath，例如 '/ganttastic/index?x=1#foo'
       const { fullPath } = router.currentRoute.value
       // 用 replace 也行，用 push 会在历史里留一条 /redirect 记录
@@ -331,7 +327,6 @@ export default defineComponent({
      * @param index 标签索引
      */
     const scrollToTag = (index: number) => {
-      // eslint-disable-next-line no-debugger
       if (!scrollContainer.value) return
 
       const container = scrollContainer.value
@@ -372,7 +367,6 @@ export default defineComponent({
      * 更新左右箭头显示状态
      */
     const updateArrowsVisibility = () => {
-      // eslint-disable-next-line no-debugger
       // debugger
       if (!scrollContainer.value || !containerWrapper.value) return
 
