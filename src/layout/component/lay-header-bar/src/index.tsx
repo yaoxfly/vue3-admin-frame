@@ -1,6 +1,7 @@
 import { defineComponent, ref } from 'vue'
+import { useFullscreen } from '@vueuse/core'
 import '../style/index.scss'
-import { FullScreen, Setting, Check } from '@element-plus/icons-vue'
+import { Setting, Check } from '@element-plus/icons-vue'
 import LayBreadcrumb from '../../lay-breadcrumb/src'
 import { useSetStore } from '@/store/set'
 import { useTheme } from '@/hooks'
@@ -11,70 +12,7 @@ export default defineComponent({
   setup () {
     const setStore = useSetStore()
     const { themeColors, setThemeColor } = useTheme()
-    // 全屏状态管理
-    const fullScreen = ref(false)
-    /**
-     * 请求进入全屏模式
-     * @param el - 要全屏显示的元素，默认为文档根元素
-     */
-    const requestFullscreen = (el: any) => {
-      // 设置默认元素为文档根元素
-      el = el || window.document.documentElement
-
-      // 兼容不同浏览器的全屏API
-      const request =
-        el.requestFullscreen ||
-        el.webkitRequestFullscreen ||
-        el.mozRequestFullScreen ||
-        el.msRequestFullscreen
-
-      if (request) {
-        // 更新全屏状态
-        fullScreen.value = true
-        // 调用全屏API
-        return request.call(el)
-      } else {
-        console.warn('Fullscreen API is not supported')
-      }
-    }
-
-    /**
-     * 退出全屏模式
-     */
-    const exitFullscreen = () => {
-      const doc = document as any
-      // 兼容不同浏览器的退出全屏API
-      const exit =
-        doc.exitFullscreen ||
-        doc?.webkitExitFullscreen ||
-        doc?.mozCancelFullScreen ||
-        doc?.msExitFullscreen
-
-      if (exit) {
-        return exit.call(doc)
-      }
-    }
-
-    /**
-     * 进入全屏的点击事件处理函数
-     */
-    const goFullscreen = () => {
-      return () => {
-        requestFullscreen(window.document.documentElement)
-      }
-    }
-
-    /**
-     * 退出全屏的点击事件处理函数
-     */
-    const goExitFullscreen = () => {
-      return () => {
-        // 更新全屏状态
-        fullScreen.value = false
-        // 退出全屏
-        exitFullscreen()
-      }
-    }
+    const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
 
     // 配置抽屉的显示状态
     const drawer = ref({
@@ -115,8 +53,23 @@ export default defineComponent({
         {/* 右侧操作区域 */}
         <div class="lay-header-bar__actions">
           {/* 全屏切换按钮 */}
-          <section class="lay-header-bar__action" onClick={fullScreen.value ? goExitFullscreen() : goFullscreen()}>
-            <el-icon><FullScreen /></el-icon>
+          <section
+            class="lay-header-bar__action"
+            title={isFullscreen.value ? '退出全屏' : '进入全屏'}
+            onClick={toggleFullscreen}
+          >
+            <el-icon>
+              <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                {[0, 90, 180, 270].map(angle => (
+                  <g key={angle} transform={`rotate(${angle} 16 16)`}>
+                    <path
+                      d="M3 3h9a1 1 0 0 1 0 2H5v7a1 1 0 0 1-2 0z"
+                      transform={isFullscreen.value ? 'rotate(180 8 8)' : undefined}
+                    />
+                  </g>
+                ))}
+              </svg>
+            </el-icon>
           </section>
 
           {/* 设置按钮 */}
