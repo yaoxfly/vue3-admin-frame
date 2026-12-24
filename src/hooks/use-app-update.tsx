@@ -36,7 +36,12 @@ export const useAppUpdate = () => {
       message: (
         <ElSpace direction="vertical" alignment="start">
           <p>请保存当前操作，刷新页面后使用新版本。</p>
-          <ElButton type="primary" size="small" onClick={() => window.location.reload()}>
+          <ElButton
+            type="primary"
+            size="default"
+            style={{ minWidth: '88px' }}
+            onClick={() => window.location.reload()}
+          >
             立即刷新
           </ElButton>
         </ElSpace>
