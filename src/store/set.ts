@@ -15,7 +15,7 @@ export const useSetStore = defineStore('set', () => {
     hideBreadcrumb: false,
     hideLogo: false,
     grayMode: false,
-    themeColor: '#ffffff' // 默认
+    themeColor: '#409EFF' // 默认蓝色
   }, undefined, { mergeDefaults: true })
 
   /**
