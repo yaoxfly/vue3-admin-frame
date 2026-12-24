@@ -68,6 +68,11 @@ export const useMenuStore = defineStore('menu', () => {
       index: '/vue-test',
       title: 'vue测试',
       icon: markRaw(Location)
+    },
+    {
+      index: '/table-test',
+      title: '表格组件示例',
+      icon: markRaw(Location)
     }
   ]
 

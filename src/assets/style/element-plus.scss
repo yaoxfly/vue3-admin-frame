@@ -3,3 +3,70 @@
   outline-style: solid !important;
   outline-width: 0px !important;
 }
+
+// 统一表单标签的默认对齐方式，也覆盖独立使用 ElFormItem 的查询表单。
+// 单独指定 labelPosition 的表单仍可使用 Element Plus 自带的左对齐或顶部布局。
+.el-form-item__label {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.el-dialog {
+  --dialog-viewport-height: 100vh;
+
+  // 普通弹窗预留 Element Plus 原有的顶部和底部外边距。长内容由正文区域滚动。
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--dialog-viewport-height) - var(--el-dialog-margin-top) - 50px);
+
+  &.is-align-center {
+    max-height: calc(var(--dialog-viewport-height) - 32px);
+  }
+
+  &.is-fullscreen {
+    max-height: var(--dialog-viewport-height);
+  }
+
+  &__header,
+  &__footer {
+    flex: 0 0 auto;
+  }
+
+  &__header {
+    // 抵消弹窗原有的顶部和两侧内边距，让主题色在标题栏铺满。正文仍使用原生内边距。
+    margin: calc(-1 * var(--el-dialog-padding-primary))
+      calc(-1 * var(--el-dialog-padding-primary))
+      var(--el-dialog-padding-primary);
+    padding: 12px var(--el-dialog-padding-primary);
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    background-color: var(--el-color-primary);
+    color: var(--el-color-white);
+  }
+
+  &__title {
+    color: inherit;
+    font-weight: 600;
+  }
+
+  &__headerbtn {
+    .el-dialog__close,
+    &:hover .el-dialog__close,
+    &:focus .el-dialog__close {
+      color: var(--el-color-white);
+    }
+
+    &:focus {
+      outline: 2px solid var(--el-color-white);
+      outline-offset: -6px;
+    }
+  }
+
+  &__body {
+    // min-height: 0 允许正文在 flex 容器内收缩，避免内容过长时把底部按钮推出视口。
+    // 栅格的列间距会在两侧产生负边距，正文只提供纵向滚动条。
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}

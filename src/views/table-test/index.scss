@@ -1,0 +1,39 @@
+.table-demo {
+  padding: 20px;
+  background: #fff;
+
+  &__intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+
+    > * + * {
+      margin-left: 20px;
+    }
+  }
+
+  &__intro h2 {
+    margin: 0 0 8px;
+    color: var(--el-text-color-primary);
+    font-size: 20px;
+  }
+
+  &__status {
+    margin-bottom: 12px;
+    color: var(--el-text-color-secondary);
+    font-size: 14px;
+  }
+}
+
+.user-edit-dialog {
+  width: calc(100% - 32px) !important;
+  max-width: 960px;
+}
+
+@media (max-width: 768px) {
+  .table-demo__intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

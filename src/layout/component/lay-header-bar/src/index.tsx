@@ -26,6 +26,10 @@ export default defineComponent({
         key: 'hideTag' // 配置项对应的键名
       },
       {
+        label: '隐藏面包屑',
+        key: 'hideBreadcrumb'
+      },
+      {
         label: '隐藏Logo', // 配置项显示名称
         key: 'hideLogo' // 配置项对应的键名
       },
@@ -48,7 +52,7 @@ export default defineComponent({
     return () => (
       <header class="lay-header-bar">
         {/* 面包屑导航 */}
-        <LayBreadcrumb></LayBreadcrumb>
+        {!setStore.config.hideBreadcrumb && <LayBreadcrumb />}
 
         {/* 右侧操作区域 */}
         <div class="lay-header-bar__actions">

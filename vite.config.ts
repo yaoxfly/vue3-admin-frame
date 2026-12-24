@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, UserConfigExport, ConfigEnv } from 'vite'
 import { viteMockServe } from 'vite-plugin-mock'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
+import { randomUUID } from 'node:crypto'
 import { resolve } from 'path'
 import eslintPlugin from 'vite-plugin-eslint'
 import { createHtmlPlugin } from 'vite-plugin-html'
@@ -64,10 +65,23 @@ export default ({ mode, command }: ConfigEnv): UserConfigExport => {
   // CDN dependencies are opt-in so local previews do not depend on external network access.
   const env = loadEnv(mode, process.cwd())
   const useCdn = env.VITE_APP_USE_CDN === 'true'
+  const buildId = command === 'build' ? randomUUID() : ''
   return defineConfig({
     // 部署在二级目录下，也需要加个二级目录
     base: env.VITE_APP_PUBLIC_PATH,
+    define: { __APP_BUILD_ID__: JSON.stringify(buildId) },
     plugins: [
+      {
+        name: 'app-build-version',
+        apply: 'build',
+        generateBundle () {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'version.json',
+            source: JSON.stringify({ buildId })
+          })
+        }
+      },
       vue(),
       createHtmlPlugin({
         minify: true,

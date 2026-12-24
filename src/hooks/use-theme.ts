@@ -5,8 +5,6 @@ export const useTheme = () => {
   const setStore = useSetStore()
   const primary = ref(setStore.config.themeColor || '#409EFF')
 
-  const supportColorMix = window.CSS && CSS.supports ? CSS.supports('color', 'color-mix(in oklch, red, white)') : false
-
   const getRGB = (hex: string) => {
     hex = hex.replace('#', '')
     if (hex.length === 3) hex = hex.split('').map(c => c + c).join('')
@@ -51,8 +49,6 @@ export const useTheme = () => {
 
     root.style.setProperty('--color-primary-base', `${rgb.r}, ${rgb.g}, ${rgb.b}`)
     root.style.setProperty('--color-primary', targetColor)
-
-    if (supportColorMix) return
 
     // 1. Light 系列：调高 Power 至 3.0。
     // 这会让 light-1 到 light-6 几乎和原色一模一样，彻底解决“按钮太亮”的问题

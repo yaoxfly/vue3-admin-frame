@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { useStorage } from '@vueuse/core'
 export interface AppConfig {
   hideTag: boolean
+  hideBreadcrumb: boolean
   hideLogo: boolean
   grayMode: boolean
   themeColor: string
@@ -11,10 +12,11 @@ export const useSetStore = defineStore('set', () => {
   // 应用配置项 - 使用 vueuse 的 useStorage 自动同步到 localStorage
   const config = useStorage<AppConfig>('config', {
     hideTag: false,
+    hideBreadcrumb: false,
     hideLogo: false,
     grayMode: false,
     themeColor: '#ffffff' // 默认
-  })
+  }, undefined, { mergeDefaults: true })
 
   /**
    * 检查当前日期是否为清明节

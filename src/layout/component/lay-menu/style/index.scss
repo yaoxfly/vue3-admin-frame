@@ -206,7 +206,7 @@ $collapse-transition: 0.12s cubic-bezier(0.4, 0, 0.2, 1);
     transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 
     &:hover,
-    &:focus-visible {
+    &:focus {
       color: var(--el-color-primary);
       background-color: #f5f7fa;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -243,7 +243,7 @@ $collapse-transition: 0.12s cubic-bezier(0.4, 0, 0.2, 1);
       border-color: var(--color-primary-base);
 
       &:hover,
-      &:focus-visible {
+      &:focus {
         background: var(--color-primary-dark-8);
         color: #fff;
       }
